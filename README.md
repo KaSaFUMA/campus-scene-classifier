@@ -1,118 +1,167 @@
 # 校园场景图像分类系统
 
-本项目是一个基于迁移学习的校园场景图像分类系统，共 4 类：教学楼、图书馆、食堂、运动场。
+基于 ImageNet 预训练 ResNet18 的校园场景四分类项目，类别为教学楼、图书馆、食堂、运动场。数据集每类 40 张、共 160 张，按每类 28/6/6、随机种子 42 固定划分，测试集已锁定。
+
+- 团队：罗楚翔（队长，算法与仓库、最终提交）、耿琪（数据与评估）、黄宇冰（系统与文档）
+- 公开仓库：<https://github.com/KaSaFUMA/campus-scene-classifier>
+- 完整报告：`docs/校园场景图像分类系统_报告.docx`
 
 ## 1. 项目简介
 
-使用 ImageNet 预训练的 ResNet18 做迁移学习，对比两种方案：
+项目以迁移学习为主线，在相同数据划分下比较两种训练方案：
 
-- A 组：冻结主干，只训练最后分类层；
-- B 组：加载 A 组模型，解冻最后残差阶段并加入数据增强。
+- A 组：冻结 ImageNet 预训练 ResNet18 的主干，只训练最后的分类层；
+- B 组：加载 A 组权重，解冻最后一个残差阶段（layer4）和分类层，并加入随机裁剪、水平翻转、旋转与色彩抖动等数据增强。
 
-最后用 Gradio 做一个上传图片、返回 Top-3 类别和置信度的小页面。
+系统最终通过 Gradio 提供上传图片并返回 Top-3 类别及置信度的交互页面。
 
 ## 2. 功能说明
 
-- 读取 4 类校园图片；
-- 按 28/6/6 划分训练、验证、测试集；
-- 训练 A/B 两组模型并保存；
-- 输出测试集准确率、Macro-F1、混淆矩阵；
-- 上传图片，显示 Top-3 预测结果。
+- 读取四类校园图片，按固定规则划分训练、验证、测试集；
+- 训练 A/B 两组模型，保存检查点和训练日志；
+- 输出测试集 Accuracy、Macro-F1、每类指标、逐图预测与混淆矩阵；
+- 上传单张图片，显示 Top-3 类别和置信度。
 
 ## 3. 环境依赖
 
-- Python 3.10+
-- PyTorch、torchvision
-- Gradio
-- scikit-learn、matplotlib
-- NumPy、Pandas、Pillow
+- Python 3.10 及以上；
+- PyTorch、torchvision；
+- Gradio；
+- scikit-learn、matplotlib；
+- NumPy、Pandas、Pillow。
 
-详细依赖见 `requirements.txt`。
+本机实际验证环境为 Windows 11、Python 3.14、CPU 版 PyTorch。详细依赖见 `requirements.txt`。
 
 ## 4. 安装步骤
 
 ```bash
-git clone <仓库链接>
+git clone https://github.com/KaSaFUMA/campus-scene-classifier.git
 cd campus-scene-classifier
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-## 5. 运行教程
+## 5. 数据与权重
 
-### 5.1 数据准备
+数据和模型权重不放入 GitHub，请从课程提交包或网盘获取。
 
-把最终筛选后的图片按 4 个类别放进 `data/raw/`，每个类别恰好 40 张：
+| 内容 | 获取方式 |
+|---|---|
+| 数据包（`data/raw`、`data/split`、`data/backup/locked`） | [夸克网盘](https://pan.quark.cn/s/8e17d3edc54d?pwd=RBsx)，提取码：`RBsx` |
+| 模型权重（`checkpoints/A_baseline.pth`、`checkpoints/B_finetune.pth`） | [夸克网盘](https://pan.quark.cn/s/1b4a15e124d5?pwd=wQmP)，提取码：`wQmP` |
+
+下载后放到项目根目录，保持以下结构：
 
 ```text
-data/raw/
-├─ teaching_building/
-├─ library/
-├─ canteen/
-└─ sports_field/
+campus-scene-classifier/
+├─ data/
+│  ├─ raw/
+│  ├─ split/
+│  └─ backup/locked/
+├─ checkpoints/
+│  ├─ A_baseline.pth
+│  └─ B_finetune.pth
+└─ results/
 ```
 
 注意：
 
-- 类别文件夹下面不要再建楼栋子文件夹；
-- 每类必须恰好 40 张；
-- 不放入 13 号教学楼照片作为 12 号楼数据。
+- 最终测试集是 `data/split/test`，共 24 张，已锁定；不要重新划分或修改；
+- 如需从原始图片重做划分，可运行 `src/split_data.py`，但会生成新的划分，不能覆盖已锁定的最终测试集；
+- 13 号教学楼图片只在备份中，不参与最终四类数据；
+- 类别文件夹下不要再建楼栋子文件夹。
 
-### 5.2 划分数据集
+## 6. 运行教程
 
-```bash
-python src/split_data.py
-```
+### 6.1 训练 A/B 模型
 
-脚本会按每类 28/6/6 划分，并生成类别数量图和样例图。若 `data/split` 已存在，使用：
-
-```bash
-python src/split_data.py --force
-```
-
-### 5.3 训练 A/B 模型
+在项目根目录执行：
 
 ```bash
 python src/train.py --mode A
 python src/train.py --mode B
 ```
 
-### 5.4 评估
+输出：
+
+- `checkpoints/A_baseline.pth`
+- `checkpoints/B_finetune.pth`
+- `results/train_log_A.csv`
+- `results/train_log_B.csv`
+
+### 6.2 测试集评估
 
 ```bash
 python src/evaluate.py --mode A
 python src/evaluate.py --mode B
 ```
 
-### 5.5 启动 Gradio 页面
+输出：
+
+- `results/metrics_A.csv`、`results/metrics_B.csv`
+- `results/predictions_A.csv`、`results/predictions_B.csv`
+- `results/confusion_A.png`、`results/confusion_B.png`
+
+测试集只做最终评估，不使用测试集调参或挑选模型。
+
+### 6.3 启动 Gradio 页面
 
 ```bash
 python app/app.py
 ```
 
-## 6. 项目目录结构
+浏览器打开 `http://127.0.0.1:7860`。页面会优先加载 `checkpoints/B_finetune.pth`，上传图片后返回 Top-3 类别和置信度。
+
+Windows 若启用系统代理导致本地页面访问异常，可在启动前设置：
+
+```bat
+set NO_PROXY=127.0.0.1,localhost
+set no_proxy=127.0.0.1,localhost
+```
+
+### 6.4 实验图表
+
+运行训练和评估后可得到：
+
+- `results/class_counts.png`、`results/sample_grid.png`：数据分布与样例；
+- `results/train_log_A.csv`、`results/train_log_B.csv`：训练日志；
+- `results/confusion_A.png`、`results/confusion_B.png`：测试集混淆矩阵；
+- `results/figures/train_curves.png`、`results/figures/confusion_AB.png`：报告使用的 A/B 对比图（可由训练日志与混淆矩阵生成）。
+
+## 7. 项目目录结构
 
 ```text
 campus-scene-classifier/
 ├─ README.md
 ├─ requirements.txt
-├─ data/
-│  ├─ raw/
-│  └─ split/
+├─ .gitignore
+├─ app/
+│  └─ app.py
 ├─ src/
 │  ├─ split_data.py
 │  ├─ train.py
 │  └─ evaluate.py
-├─ app/
-│  └─ app.py
-├─ checkpoints/
-└─ results/
+├─ data/                 # 不提交，按第 5 节从网盘获取
+│  ├─ raw/
+│  ├─ split/
+│  └─ backup/
+├─ checkpoints/          # 不提交，从网盘获取
+├─ results/              # 运行后生成，不提交
+└─ docs/
+   └─ 校园场景图像分类系统_报告.docx
 ```
 
-## 7. 实验结果样例
+## 8. 实验结果
 
-- A 组测试集准确率：待补充
-- B 组测试集准确率：待补充
-- 混淆矩阵：待补充
-- Gradio 页面截图：待补充
+| 组别 | 测试集准确率 | Macro-F1 | 最佳验证准确率 |
+|---|---:|---:|---:|
+| A（冻结主干） | 0.9167（22/24） | 0.9115 | 0.9167（第 4 轮） |
+| B（解冻 layer4 + 数据增强） | 0.9583（23/24） | 0.9580 | 0.9583（第 3 轮） |
 
-> 本文件是项目初始骨架，实验完成后请把“待补充”替换成真实结果，不要编造数字。
+B 组测试集只比 A 组多正确 1 张图，不能过度解读；混淆矩阵和误判分析见报告第 5、7 章。
+
+## 9. 注意事项
+
+- 测试集已锁定，A/B 各只做一次最终评估；
+- 数据和权重不提交 GitHub；
+- 报告中已如实说明小样本、补图样本、单一校区等局限；
+- AI 使用记录保留在提交材料中，公开仓库不包含原始提示词记录。

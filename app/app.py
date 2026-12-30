@@ -78,7 +78,7 @@ demo = gr.Interface(
     fn=predict,
     inputs=gr.Image(type="pil", label="上传校园场景图片"),
     outputs=gr.Label(num_top_classes=3, label="Top-3 预测"),
-    title="校园场景图像分类 Demo",
+    title="校园场景图像分类系统",
     description=desc,
 )
 

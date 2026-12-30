@@ -6,3 +6,5 @@ data/backup/
 checkpoints/
 results/*
 !results/.gitkeep
+docs/AI使用记录_截图/
+docs/AI使用记录_*.md
