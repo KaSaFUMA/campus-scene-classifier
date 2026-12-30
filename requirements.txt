@@ -1,8 +1,10 @@
-torch
-torchvision
-gradio
-scikit-learn
-matplotlib
-numpy
-pandas
-pillow
+# 实测环境：Windows 11、Python 3.14.0、CPU 版 PyTorch
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.16.0+cpu
+torchvision==0.29.2+cpu
+gradio==6.34.0
+scikit-learn==1.10.0
+matplotlib==3.11.2
+numpy==2.6.0
+pandas==3.1.2
+Pillow==13.0.0
