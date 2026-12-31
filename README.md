@@ -56,12 +56,12 @@ python -m pip install torch==2.16.0 torchvision==0.29.2 -i https://mirrors.huawe
 
 ## 5. 数据与权重
 
-数据和模型权重不放入 GitHub，请从课程提交包或网盘获取。
+数据不放入 GitHub，通过网盘提供；模型权重通过 GitHub Releases 提供。
 
 | 内容 | 获取方式 |
 |---|---|
 | 数据包（仅复现训练/评估需要；`data/raw`、`data/split`、`data/backup/locked`） | [夸克网盘](https://pan.quark.cn/s/8e17d3edc54d?pwd=RBsx)，提取码：`RBsx` |
-| 模型权重（运行系统必需；`checkpoints/A_baseline.pth`、`checkpoints/B_finetune.pth`） | [夸克网盘](https://pan.quark.cn/s/1b4a15e124d5?pwd=wQmP)，提取码：`wQmP` |
+| 模型权重（运行系统必需；`checkpoints/A_baseline.pth`、`checkpoints/B_finetune.pth`） | [GitHub Releases v1.0](https://github.com/KaSaFUMA/campus-scene-classifier/releases/tag/v1.0)（下载 `checkpoints.zip`） |
 
 下载后放到项目根目录，保持以下结构：
 
