@@ -46,8 +46,8 @@ python -m pip install -r requirements.txt
 
 | 内容 | 获取方式 |
 |---|---|
-| 数据包（`data/raw`、`data/split`、`data/backup/locked`） | [夸克网盘](https://pan.quark.cn/s/8e17d3edc54d?pwd=RBsx)，提取码：`RBsx` |
-| 模型权重（`checkpoints/A_baseline.pth`、`checkpoints/B_finetune.pth`） | [夸克网盘](https://pan.quark.cn/s/1b4a15e124d5?pwd=wQmP)，提取码：`wQmP` |
+| 数据包（仅复现训练/评估需要；`data/raw`、`data/split`、`data/backup/locked`） | [夸克网盘](https://pan.quark.cn/s/8e17d3edc54d?pwd=RBsx)，提取码：`RBsx` |
+| 模型权重（运行系统必需；`checkpoints/A_baseline.pth`、`checkpoints/B_finetune.pth`） | [夸克网盘](https://pan.quark.cn/s/1b4a15e124d5?pwd=wQmP)，提取码：`wQmP` |
 
 下载后放到项目根目录，保持以下结构：
 
@@ -70,9 +70,26 @@ campus-scene-classifier/
 - 13 号教学楼图片只在备份中，不参与最终四类数据；
 - 类别文件夹下不要再建楼栋子文件夹。
 
-## 6. 运行教程
+## 6. 使用系统与复现训练
 
-### 6.1 训练 A/B 模型
+> 只使用 Gradio 页面：看 6.1，只需要 `checkpoints/`；6.2—6.4 是复现训练、评估和图表，需要额外下载 `data.zip`，不是运行系统的前置步骤。
+
+### 6.1 启动 Gradio 页面（只运行系统）
+
+```bash
+python app/app.py
+```
+
+浏览器打开 `http://127.0.0.1:7860`。页面会优先加载 `checkpoints/B_finetune.pth`，上传图片后返回 Top-3 类别和置信度。老师可以直接上传自己拍的照片，不需要下载 `data.zip`。
+
+Windows 若启用系统代理导致本地页面访问异常，可在启动前设置：
+
+```bat
+set NO_PROXY=127.0.0.1,localhost
+set no_proxy=127.0.0.1,localhost
+```
+
+### 6.2 训练 A/B 模型（复现用，可选）
 
 在项目根目录执行：
 
@@ -88,7 +105,7 @@ python src/train.py --mode B
 - `results/train_log_A.csv`
 - `results/train_log_B.csv`
 
-### 6.2 测试集评估
+### 6.3 测试集评估（复现用，可选）
 
 ```bash
 python src/evaluate.py --mode A
@@ -102,21 +119,6 @@ python src/evaluate.py --mode B
 - `results/confusion_A.png`、`results/confusion_B.png`
 
 测试集只做最终评估，不使用测试集调参或挑选模型。
-
-### 6.3 启动 Gradio 页面
-
-```bash
-python app/app.py
-```
-
-浏览器打开 `http://127.0.0.1:7860`。页面会优先加载 `checkpoints/B_finetune.pth`，上传图片后返回 Top-3 类别和置信度。
-
-Windows 若启用系统代理导致本地页面访问异常，可在启动前设置：
-
-```bat
-set NO_PROXY=127.0.0.1,localhost
-set no_proxy=127.0.0.1,localhost
-```
 
 ### 6.4 实验图表
 
