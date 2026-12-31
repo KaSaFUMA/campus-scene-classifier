@@ -30,7 +30,7 @@
 - scikit-learn、matplotlib；
 - NumPy、Pandas、Pillow。
 
-本机实际验证环境为 Windows 11、Python 3.14、CPU 版 PyTorch；Python 3.13 也已验证可运行。详细依赖见 `requirements.txt`。
+本机实际验证环境为 Windows 11、Python 3.13/3.14、CPU 版 PyTorch。详细依赖见 `requirements.txt`。
 
 ## 4. 安装步骤
 
@@ -45,6 +45,14 @@ python -m pip install -r requirements.txt
 ```bash
 python -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
+
+如果 `download.pytorch.org` 慢或断，改用华为镜像单独安装 torch/torchvision：
+
+```bash
+python -m pip install torch==2.16.0 torchvision==0.29.2 -i https://mirrors.huaweicloud.com/repository/pypi/simple/
+```
+
+注意：国内源上没有 `2.16.0+cpu` 这个版本串，torch 要写成 `torch==2.16.0`；装好后 `torch.__version__` 仍会显示 `2.16.0+cpu`。
 
 ## 5. 数据与权重
 

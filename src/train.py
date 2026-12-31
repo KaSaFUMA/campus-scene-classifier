@@ -89,6 +89,8 @@ def main():
 
     train_transform, eval_transform = build_transforms(args.mode)
     data_dir = Path("data/split")
+    if not data_dir.exists():
+        raise SystemExit("找不到 data/split，请先运行 python src/split_data.py")
 
     train_ds = datasets.ImageFolder(data_dir / "train", transform=train_transform)
     val_ds = datasets.ImageFolder(data_dir / "val", transform=eval_transform)

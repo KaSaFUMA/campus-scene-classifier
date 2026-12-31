@@ -1,4 +1,4 @@
-# 实测环境：Windows 11、Python 3.14.0；Python 3.13 也可运行
+# 实测环境：Windows 11、Python 3.13/3.14、CPU 版 PyTorch
 torch==2.16.0
 torchvision==0.29.2
 gradio==6.34.0
