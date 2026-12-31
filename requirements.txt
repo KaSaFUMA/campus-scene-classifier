@@ -1,7 +1,6 @@
-# 实测环境：Windows 11、Python 3.14.0、CPU 版 PyTorch
---extra-index-url https://download.pytorch.org/whl/cpu
-torch==2.16.0+cpu
-torchvision==0.29.2+cpu
+# 实测环境：Windows 11、Python 3.14.0；Python 3.13 也可运行
+torch==2.16.0
+torchvision==0.29.2
 gradio==6.34.0
 scikit-learn==1.10.0
 matplotlib==3.11.2

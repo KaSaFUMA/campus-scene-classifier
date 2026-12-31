@@ -30,7 +30,7 @@
 - scikit-learn、matplotlib；
 - NumPy、Pandas、Pillow。
 
-本机实际验证环境为 Windows 11、Python 3.14、CPU 版 PyTorch。详细依赖见 `requirements.txt`。
+本机实际验证环境为 Windows 11、Python 3.14、CPU 版 PyTorch；Python 3.13 也已验证可运行。详细依赖见 `requirements.txt`。
 
 ## 4. 安装步骤
 
@@ -38,6 +38,12 @@
 git clone https://github.com/KaSaFUMA/campus-scene-classifier.git
 cd campus-scene-classifier
 python -m pip install -r requirements.txt
+```
+
+若国内网络下载较慢，可改用镜像：
+
+```bash
+python -m pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
 ## 5. 数据与权重
